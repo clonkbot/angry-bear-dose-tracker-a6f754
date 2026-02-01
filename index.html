@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐻</text></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BEAR DOSE TRACKER | Don't Overdose in This Market</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --blood-red: #DC0000;
+        --deep-red: #8B0000;
+        --dark-red: #4A0000;
+        --black: #0A0A0A;
+        --warning-red: #FF2020;
+        --muted-red: #661111;
+      }
+      
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        font-family: 'Oswald', sans-serif;
+        background: var(--black);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      
+      .noise-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        opacity: 0.03;
+        z-index: 1000;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)'/%3E%3C/svg%3E");
+      }
+      
+      .claw-marks {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-image: 
+          linear-gradient(45deg, transparent 45%, var(--deep-red) 45%, var(--deep-red) 47%, transparent 47%),
+          linear-gradient(45deg, transparent 50%, var(--deep-red) 50%, var(--deep-red) 52%, transparent 52%),
+          linear-gradient(45deg, transparent 55%, var(--deep-red) 55%, var(--deep-red) 57%, transparent 57%);
+        background-size: 200px 200px;
+        opacity: 0.1;
+        animation: clawShift 20s linear infinite;
+      }
+      
+      @keyframes clawShift {
+        0% { background-position: 0 0; }
+        100% { background-position: 200px 200px; }
+      }
+      
+      .ticker-bg {
+        background: linear-gradient(180deg, var(--dark-red) 0%, var(--black) 50%, var(--dark-red) 100%);
+      }
+      
+      @keyframes pulse-red {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+      
+      @keyframes shake {
+        0%, 100% { transform: translateX(0) rotate(0); }
+        25% { transform: translateX(-2px) rotate(-1deg); }
+        75% { transform: translateX(2px) rotate(1deg); }
+      }
+      
+      @keyframes rage-shake {
+        0%, 100% { transform: translateX(0) rotate(0); }
+        10% { transform: translateX(-4px) rotate(-2deg); }
+        20% { transform: translateX(4px) rotate(2deg); }
+        30% { transform: translateX(-4px) rotate(-2deg); }
+        40% { transform: translateX(4px) rotate(2deg); }
+        50% { transform: translateX(-2px) rotate(-1deg); }
+        60% { transform: translateX(2px) rotate(1deg); }
+        70% { transform: translateX(-2px) rotate(-1deg); }
+        80% { transform: translateX(2px) rotate(1deg); }
+        90% { transform: translateX(-1px) rotate(0); }
+      }
+      
+      .rage-mode {
+        animation: rage-shake 0.5s ease-in-out;
+      }
+      
+      @keyframes stock-fall {
+        0% { transform: translateY(-100%); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { transform: translateY(100vh); opacity: 0; }
+      }
+      
+      .falling-arrow {
+        position: fixed;
+        color: var(--blood-red);
+        font-size: 2rem;
+        animation: stock-fall 3s linear infinite;
+        opacity: 0.3;
+        z-index: 0;
+      }
+      
+      @keyframes scanline {
+        0% { transform: translateY(-100%); }
+        100% { transform: translateY(100vh); }
+      }
+      
+      .scanline {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, transparent, var(--blood-red), transparent);
+        opacity: 0.1;
+        animation: scanline 4s linear infinite;
+        pointer-events: none;
+        z-index: 999;
+      }
+      
+      .mono { font-family: 'Share Tech Mono', monospace; }
+      .display { font-family: 'Bebas Neue', sans-serif; }
+      
+      .glow-red {
+        text-shadow: 0 0 10px var(--blood-red), 0 0 20px var(--blood-red), 0 0 40px var(--blood-red);
+      }
+      
+      .box-glow {
+        box-shadow: 0 0 20px rgba(220, 0, 0, 0.5), inset 0 0 20px rgba(220, 0, 0, 0.1);
+      }
+      
+      .danger-border {
+        border: 2px solid var(--blood-red);
+        position: relative;
+      }
+      
+      .danger-border::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, var(--blood-red), transparent, var(--blood-red));
+        z-index: -1;
+        animation: pulse-red 2s ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div class="noise-overlay"></div>
+    <div class="scanline"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
